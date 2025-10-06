@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1+ English Vocabulary Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ff6b6b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .flashcards-container {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .flashcards-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .flashcards-header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .level-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .card-counter {
+            font-size: 18px;
+            font-weight: 700;
+            color: #495057;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .filter-group select {
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-shuffle {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-shuffle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+        
+        .progress-container {
+            margin-bottom: 25px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997, #17a2b8);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #6c757d;
+        }
+        
+        .flashcard-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .flashcard {
+            width: 100%;
+            max-width: 520px;
+            height: 350px;
+            position: relative;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+        
+        .flashcard-inner {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        
+        .flashcard-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .flashcard-back {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            color: #333;
+            transform: rotateY(180deg);
+        }
+        
+        .category-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .category-Materials { background: rgba(255, 193, 7, 0.9); color: white; }
+        .category-Describing { background: rgba(220, 53, 69, 0.9); color: white; }
+        .category-Possessions { background: rgba(0, 123, 255, 0.9); color: white; }
+        .category-Preferences { background: rgba(40, 167, 69, 0.9); color: white; }
+        .category-PhrasalVerbs { background: rgba(108, 117, 125, 0.9); color: white; }
+        .category-Phrases { background: rgba(23, 162, 184, 0.9); color: white; }
+        
+        .english-word {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            line-height: 1.2;
+        }
+        
+        .russian-word {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            color: #2c3e50;
+        }
+        
+        .example-sentence {
+            font-size: 18px;
+            font-style: italic;
+            opacity: 0.8;
+            line-height: 1.4;
+            color: #34495e;
+        }
+        
+        .navigation-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .nav-btn {
+            padding: 16px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+            min-width: 130px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-prev {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+        }
+        
+        .btn-prev:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-flip {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+        }
+        
+        .btn-flip:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(23, 162, 184, 0.3);
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+        }
+        
+        .learned-checkbox {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .learned-checkbox input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+        
+        .stats-info {
+            text-align: center;
+            margin-top: 20px;
+            padding: 18px;
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-radius: 12px;
+            font-size: 14px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .flashcards-container {
+                padding: 20px;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            
+            .flashcard {
+                height: 320px;
+            }
+            
+            .english-word {
+                font-size: 26px;
+            }
+            
+            .russian-word {
+                font-size: 22px;
+            }
+            
+            .example-sentence {
+                font-size: 16px;
+            }
+            
+            .navigation-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-btn {
+                min-width: 110px;
+                padding: 14px 24px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="flashcards-container">
+        <div class="flashcards-header">
+            <div class="level-badge">UPPER-INTERMEDIATE</div>
+            <h1>🎓 Vocabulary: Materials, Describing Things & Preferences</h1>
+            <div class="card-counter">
+                <span id="current-card">1</span> из <span id="total-cards">56</span>
+            </div>
+        </div>
+        
+        <div class="header-controls">
+            <div class="filter-group">
+                <label for="category-filter">Категория:</label>
+                <select id="category-filter">
+                    <option value="All">Все</option>
+                    <option value="Materials">Материалы</option>
+                    <option value="Describing">Описание вещей</option>
+                    <option value="Possessions">Вещи и эмоции</option>
+                    <option value="Preferences">Предпочтения</option>
+                    <option value="PhrasalVerbs">Фразовые глаголы</option>
+                    <option value="Phrases">Полезные фразы</option>
+                </select>
+            </div>
+            <button id="shuffle-btn" class="btn btn-shuffle">🔀 Перемешать</button>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="progress-text" class="progress-text">0% изучено</div>
+        </div>
+        
+        <div class="flashcard-area">
+            <div id="flashcard" class="flashcard">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div id="category-badge" class="category-badge category-Materials">Materials</div>
+                        <div id="english-word" class="english-word">stone</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div id="russian-word" class="russian-word">камень</div>
+                        <div id="example-sentence" class="example-sentence">The castle is made of stone.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation-controls">
+                <button id="prev-btn" class="nav-btn btn-prev">← Назад</button>
+                <button id="flip-btn" class="nav-btn btn-flip">🔄 Перевернуть</button>
+                <button id="next-btn" class="nav-btn btn-next">Вперед →</button>
+            </div>
+            
+            <div class="learned-checkbox">
+                <input type="checkbox" id="learned-check">
+                <label for="learned-check">Отметить как изученное</label>
+            </div>
+        </div>
+        
+        <div class="stats-info">
+            💡 Клик по карте для переворота • Стрелки ← → для навигации • Пробел для переворота
+        </div>
+    </div>
+
+    <script>
+        const flashcardsData = [
+            // Materials
+            {"english": "stone", "russian": "камень", "example": "The castle is made of stone.", "category": "Materials"},
+            {"english": "rubber", "russian": "резина", "example": "The ball is made of rubber and bounces well.", "category": "Materials"},
+            {"english": "diamond", "russian": "бриллиант", "example": "She inherited a ring with a huge diamond.", "category": "Materials"},
+            {"english": "iron", "russian": "железо", "example": "The garden gates are made of iron.", "category": "Materials"},
+            {"english": "cotton", "russian": "хлопок", "example": "I love sleeping in clean, white cotton sheets.", "category": "Materials"},
+            {"english": "silver", "russian": "серебро", "example": "The cutlery is made of silver.", "category": "Materials"},
+            {"english": "denim", "russian": "джинса", "example": "I've just ordered a new denim jacket online.", "category": "Materials"},
+            {"english": "wood", "russian": "дерево", "example": "The house has beautiful floors made of wood.", "category": "Materials"},
+            {"english": "steel", "russian": "сталь", "example": "He bought a set of steel pans for his kitchen.", "category": "Materials"},
+            {"english": "plastic", "russian": "пластик", "example": "I always recycle my plastic bottles.", "category": "Materials"},
+            {"english": "gold", "russian": "золото", "example": "The gold is kept in the bank.", "category": "Materials"},
+            {"english": "glass", "russian": "стекло", "example": "I dropped the glass bottle and it smashed.", "category": "Materials"},
+            
+            // Describing Things
+            {"english": "genuine", "russian": "подлинный, настоящий", "example": "It's a genuine 1980s leather jacket.", "category": "Describing"},
+            {"english": "special", "russian": "особенный", "example": "This photograph is very special to me.", "category": "Describing"},
+            {"english": "worth a lot", "russian": "дорогой, ценный", "example": "Her bracelet is worth a lot of money.", "category": "Describing"},
+            {"english": "not worth a lot", "russian": "не стоит много", "example": "The cup isn't worth a lot, but I like it.", "category": "Describing"},
+            {"english": "damaged", "russian": "поврежденный", "example": "The vase is a bit damaged after the move.", "category": "Describing"},
+            {"english": "used", "russian": "бывший в употреблении", "example": "I bought a used guitar online.", "category": "Describing"},
+            {"english": "in perfect condition", "russian": "в отличном состоянии", "example": "The bike is in perfect condition.", "category": "Describing"},
+            {"english": "includes", "russian": "включает", "example": "The price includes a bike lock and keys.", "category": "Describing"},
+            {"english": "cool", "russian": "стильный, классный", "example": "My new jacket looks really cool!", "category": "Describing"},
+            {"english": "sharp", "russian": "острый", "example": "These kitchen knives are really sharp.", "category": "Describing"},
+            {"english": "comfortable", "russian": "удобный", "example": "That big brown sofa is very comfortable.", "category": "Describing"},
+            
+            // Possessions & Emotions
+            {"english": "possession", "russian": "вещь, собственность", "example": "My favourite possession is my travel bag.", "category": "Possessions"},
+            {"english": "borrowed", "russian": "одолжил", "example": "I borrowed this jacket from a friend.", "category": "Possessions"},
+            {"english": "inherited", "russian": "унаследованный", "example": "I inherited this necklace from my grandma.", "category": "Possessions"},
+            {"english": "belonged to", "russian": "принадлежал", "example": "This suitcase belonged to my father.", "category": "Possessions"},
+            {"english": "throw away", "russian": "выбрасывать", "example": "I never throw away gifts from my family.", "category": "Possessions"},
+            {"english": "remind (sb) of", "russian": "напоминать кому-то", "example": "This ring reminds me of my mother.", "category": "Possessions"},
+            {"english": "be special to (sb)", "russian": "быть особенным для", "example": "This photo is very special to me.", "category": "Possessions"},
+            
+            // Preferences & Tastes
+            {"english": "ideal", "russian": "идеальный", "example": "That flat is ideal for a small family.", "category": "Preferences"},
+            {"english": "pleasure", "russian": "удовольствие", "example": "Gardening gives me a lot of pleasure.", "category": "Preferences"},
+            {"english": "tastes", "russian": "вкусы", "example": "We have totally different tastes in clothes.", "category": "Preferences"},
+            {"english": "appreciate", "russian": "ценить", "example": "I really appreciate your help.", "category": "Preferences"},
+            {"english": "do without", "russian": "обходиться без", "example": "I can't do without music.", "category": "Preferences"},
+            {"english": "fan of", "russian": "любитель чего-то", "example": "I'm not a fan of minimalism.", "category": "Preferences"},
+            {"english": "give pleasure", "russian": "доставлять радость", "example": "Flowers give me pleasure every spring.", "category": "Preferences"},
+            {"english": "make someone happy", "russian": "делать кого-то счастливым", "example": "Good news always makes me happy.", "category": "Preferences"},
+            {"english": "not for me", "russian": "не для меня", "example": "Heavy furniture is not for me.", "category": "Preferences"},
+            
+            // Phrasal Verbs
+            {"english": "throw out", "russian": "выбрасывать", "example": "Please throw out old food from the fridge.", "category": "PhrasalVerbs"},
+            {"english": "take out", "russian": "выносить", "example": "I'll take out the rubbish.", "category": "PhrasalVerbs"},
+            {"english": "hang up", "russian": "вешать", "example": "Don't leave your clothes on the floor—hang them up.", "category": "PhrasalVerbs"},
+            {"english": "tidy up", "russian": "приводить в порядок", "example": "Let's tidy up before our guests arrive.", "category": "PhrasalVerbs"},
+            {"english": "turn up", "russian": "увеличивать", "example": "Can you turn up the heating, please?", "category": "PhrasalVerbs"},
+            {"english": "pick up", "russian": "забирать, поднимать", "example": "I'll pick up some pizzas for later.", "category": "PhrasalVerbs"},
+            {"english": "lock up", "russian": "запирать на замок", "example": "Did you lock up the house before leaving?", "category": "PhrasalVerbs"},
+            {"english": "go over", "russian": "просматривать, объяснять", "example": "I'll go over the instructions with you.", "category": "PhrasalVerbs"},
+            
+            // Useful Phrases
+            {"english": "It's made of wood/plastic/steel", "russian": "Это сделано из дерева/пластика/стали", "example": "", "category": "Phrases"},
+            {"english": "The price includes batteries", "russian": "Цена включает батарейки", "example": "", "category": "Phrases"},
+            {"english": "It belonged to my uncle", "russian": "Это принадлежало моему дяде", "example": "", "category": "Phrases"},
+            {"english": "I inherited it from my grandmother", "russian": "Я унаследовал это от бабушки", "example": "", "category": "Phrases"},
+            {"english": "It's not worth a lot, but it's special to me", "russian": "Это стоит немного, но особенно для меня", "example": "", "category": "Phrases"},
+            {"english": "I can't do without my headphones", "russian": "Я не могу обойтись без наушников", "example": "", "category": "Phrases"},
+            {"english": "I'm not a big fan of crowded rooms", "russian": "Я не большой любитель людных комнат", "example": "", "category": "Phrases"},
+            {"english": "I appreciate living in a quiet place", "russian": "Я ценю жизнь в тихом месте", "example": "", "category": "Phrases"},
+            {"english": "I never throw away gifts from childhood", "russian": "Я никогда не выбрасываю подарки из детства", "example": "", "category": "Phrases"}
+        ];
+
+        let currentCardIndex = 0;
+        let filteredCards = [...flashcardsData];
+        let isFlipped = false;
+        let learnedCards = new Set();
+
+        const flashcard = document.getElementById('flashcard');
+        const englishWord = document.getElementById('english-word');
+        const russianWord = document.getElementById('russian-word');
+        const exampleSentence = document.getElementById('example-sentence');
+        const categoryBadge = document.getElementById('category-badge');
+        const currentCardSpan = document.getElementById('current-card');
+        const totalCardsSpan = document.getElementById('total-cards');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const categoryFilter = document.getElementById('category-filter');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const flipBtn = document.getElementById('flip-btn');
+        const learnedCheck = document.getElementById('learned-check');
+
+        function init() {
+            updateDisplay();
+            updateProgress();
+            updateNavigation();
+            
+            flashcard.addEventListener('click', flipCard);
+            flipBtn.addEventListener('click', flipCard);
+            prevBtn.addEventListener('click', previousCard);
+            nextBtn.addEventListener('click', nextCard);
+            shuffleBtn.addEventListener('click', shuffleCards);
+            categoryFilter.addEventListener('change', filterByCategory);
+            learnedCheck.addEventListener('change', toggleLearned);
+            document.addEventListener('keydown', handleKeydown);
+        }
+
+        function updateDisplay() {
+            if (filteredCards.length === 0) return;
+            
+            const card = filteredCards[currentCardIndex];
+            
+            englishWord.textContent = card.english;
+            russianWord.textContent = card.russian;
+            exampleSentence.textContent = card.example || '';
+            
+            categoryBadge.textContent = getCategoryLabel(card.category);
+            categoryBadge.className = `category-badge category-${card.category}`;
+            
+            currentCardSpan.textContent = currentCardIndex + 1;
+            totalCardsSpan.textContent = filteredCards.length;
+            
+            isFlipped = false;
+            flashcard.classList.remove('flipped');
+            
+            const cardId = getCardId(card);
+            learnedCheck.checked = learnedCards.has(cardId);
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            flashcard.classList.toggle('flipped', isFlipped);
+        }
+
+        function previousCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateDisplay();
+                updateNavigation();
+            }
+        }
+
+        function nextCard() {
+            if (currentCardIndex < filteredCards.length - 1) {
+                currentCardIndex++;
+                updateDisplay();
+                updateNavigation();
+            }
+        }
+
+        function shuffleCards() {
+            for (let i = filteredCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+            }
+            currentCardIndex = 0;
+            updateDisplay();
+            updateNavigation();
+        }
+
+        function filterByCategory() {
+            const category = categoryFilter.value;
+            
+            if (category === 'All') {
+                filteredCards = [...flashcardsData];
+            } else {
+                filteredCards = flashcardsData.filter(card => card.category === category);
+            }
+            
+            currentCardIndex = 0;
+            updateDisplay();
+            updateNavigation();
+            updateProgress();
+        }
+
+        function toggleLearned() {
+            const card = filteredCards[currentCardIndex];
+            const cardId = getCardId(card);
+            
+            if (learnedCheck.checked) {
+                learnedCards.add(cardId);
+            } else {
+                learnedCards.delete(cardId);
+            }
+            
+            updateProgress();
+        }
+
+        function updateNavigation() {
+            prevBtn.disabled = currentCardIndex === 0;
+            nextBtn.disabled = currentCardIndex === filteredCards.length - 1;
+        }
+
+        function updateProgress() {
+            const totalCards = filteredCards.length;
+            let learnedCount = 0;
+            
+            filteredCards.forEach(card => {
+                if (learnedCards.has(getCardId(card))) {
+                    learnedCount++;
+                }
+            });
+            
+            const percentage = totalCards > 0 ? Math.round((learnedCount / totalCards) * 100) : 0;
+            
+            progressFill.style.width = `${percentage}%`;
+            progressText.textContent = `${percentage}% изучено (${learnedCount} из ${totalCards})`;
+        }
+
+        function handleKeydown(event) {
+            switch (event.code) {
+                case 'ArrowLeft':
+                    event.preventDefault();
+                    previousCard();
+                    break;
+                case 'ArrowRight':
+                    event.preventDefault();
+                    nextCard();
+                    break;
+                case 'Space':
+                    event.preventDefault();
+                    flipCard();
+                    break;
+            }
+        }
+
+        function getCategoryLabel(category) {
+            const labels = {
+                'Materials': 'Материалы',
+                'Describing': 'Описание',
+                'Possessions': 'Вещи',
+                'Preferences': 'Предпочтения',
+                'PhrasalVerbs': 'Фразовые глаголы',
+                'Phrases': 'Фразы'
+            };
+            return labels[category] || category;
+        }
+
+        function getCardId(card) {
+            return `${card.category}-${card.english}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+        if (document.readyState !== 'loading') {
+            init();
+        }
+    </script>
+</body>
+</html>
